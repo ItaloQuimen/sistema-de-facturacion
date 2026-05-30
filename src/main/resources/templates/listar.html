@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+
+<!-- ************************************************************************* -->
+<head th:replace="layout/layout :: head">
+</head>
+<!-- ************************************************************************* -->
+
+<body>
+
+
+	<!-- ************************************************************************* -->
+	<header th:replace="layout/layout :: header"> </header>
+	<!-- ************************************************************************* -->
+
+	<div class="container py-4">
+		<div class="card bg-light">
+			<div class="card-header" th:text="${titulo}"></div>
+
+			<div class="card-body">
+				<h4 class="card-title">
+					<a sec:authorize="hasRole('ROLE_ADMIN')" th:href="@{/form}"
+						class="btn btn-primary btn-xs">Crear cliente</a> <a
+						class="btn btn-success btn-xs float-right"
+						th:href="@{'/listar' (format=csv)}">Exportar a CSV</a> <a
+						class="btn btn-outline-success btn-xs float-right"
+						th:href="@{'/listar' (format=xml)}">Exportar a XML</a> <a
+						class="btn btn-outline-warning btn-xs float-right"
+						th:href="@{'/listar' (format=json)}">Exportar a JSON</a>
+				</h4>
+
+				<div class="table-responsive">
+					<table class="table table-striped">
+						<thead class="thead-dark">
+							<tr>
+								<th scope="col" sec:authorize="hasRole('ROLE_USER')">Id</th>
+								<th scope="col" th:text="#{text.cliente.nombre}">Nombre</th>
+								<th scope="col" th:text="#{text.cliente.apellido}">Apellido</th>
+								<th scope="col" th:text="#{text.cliente.email}">Email</th>
+								<th scope="col" th:text="#{text.cliente.createAt}">Fecha</th>
+								<th scope="col" sec:authorize="hasRole('ROLE_ADMIN')">Crear
+									factura</th>
+								<th scope="col" sec:authorize="hasRole('ROLE_ADMIN')">Editar</th>
+								<th scope="col" sec:authorize="hasRole('ROLE_ADMIN')">Eliminar</th>
+							</tr>
+						</thead>
+
+						<tbody>
+							<tr th:each="cliente: ${clientes}">
+								<td sec:authorize="hasRole('ROLE_USER')"><a
+									class="btn btn-primary btn-xs idCliente"
+									th:href="@{/ver/} + ${cliente.id}" th:text="${cliente.id}"></a></td>
+								<td class="nombreCliente" th:text="${cliente.nombre}"></td>
+								<td class="apellidoCliente" th:text="${cliente.apellido}"></td>
+								<td th:text="${cliente.email}"></td>
+								<td
+									th:text="${#calendars.format(cliente.createAt,'dd MMMM yyyy')}"></td>
+								<td sec:authorize="hasRole('ROLE_ADMIN')"><a
+									class="btn btn-success btn-xs"
+									th:href="@{'/factura/form/' + ${cliente.id}}"
+									th:text="'Crear factura'"></a></td>
+								<td sec:authorize="hasRole('ROLE_ADMIN')"><a
+									class="btn btn-primary btn-xs"
+									th:href="@{/form/}+${cliente.id}" th:text="'Editar'"></a></td>
+
+								<td sec:authorize="hasRole('ROLE_ADMIN')"><a
+									class="btn btn-danger btn-xs btn-eliminarCliente" th:text="'Eliminar'"></a></td>
+
+
+
+							</tr>
+						</tbody>
+					</table>
+
+					<input type="hidden" th:value="${page.paginaActual-1}"
+						id="idPaginaActual" />
+					<nav th:replace="paginator-nav :: paginator"></nav>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<!-- ************************************************************************* -->
+	<footer th:replace="layout/layout :: footer"> </footer>
+	<!-- ************************************************************************* -->
+
+</body>
+</html>
